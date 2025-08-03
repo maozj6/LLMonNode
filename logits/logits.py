@@ -1,7 +1,7 @@
 import requests
 import json
 import time
-
+import torch
 # === API endpoint ===
 API_URL = "http://localhost:8000/chat"
 
@@ -65,7 +65,15 @@ def task2_true_false_with_context():
                     for top in step.get("top_logits", []):
                         if top["token"] == tok:
                             entry["logits"][tok] = top["logit"]
-
+        #######################################################################################################
+        logits = []
+        for i in range(5):
+            logits.append(entry['token_level_logits'][0]['top_logits'][i]['logit'])
+        logits = torch.tensor(logits)
+        probs = torch.softmax(logits, dim=0)
+        confidence = max(probs)
+        entry['confidence'] = confidence.item()
+        #######################################################################################################
         results[key] = entry
         time.sleep(1)  # Optional: adjust or remove delay if needed
 
@@ -74,6 +82,9 @@ def task2_true_false_with_context():
         json.dump(results, f, indent=2)
 
     print("\n✅ Saved to results_task2.json")
+    
+
+
 
 
 if __name__ == "__main__":
